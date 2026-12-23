@@ -1,0 +1,11 @@
+# Local inputs, Terraform state and generated files
+.terraform/
+backend.hcl
+*.tfvars
+!*.tfvars.example
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+tfplan
+plan.txt

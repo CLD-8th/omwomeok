@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pending-reporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pending-reporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pending-reporter
+    spec:
+      serviceAccountName: pending-reporter
+      # 자리가 꽉 차도 앱 Pod 보다 먼저 자리를 받음 (과부하일 때 신호를 보내야 하므로)
+      priorityClassName: system-cluster-critical
+      terminationGracePeriodSeconds: 5
+      containers:
+      - name: pending-reporter
+        image: amazon/aws-cli:2.43.2
+        command: [bash, /app/report.sh]
+        env:
+        - name: HOME
+          value: /tmp
+        - name: AWS_REGION
+          value: ap-northeast-2
+        # team04-onprem-app 키 · SecretStore 와 같은 Secret 을 씀 · 저장소에 넣지 않고 클러스터에 직접 만듦
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: aws-secrets-reader
+              key: access-key
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: aws-secrets-reader
+              key: secret-key
+        volumeMounts:
+        - name: script
+          mountPath: /app
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 10001
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+      volumes:
+      - name: script
+        configMap:
+          name: pending-reporter

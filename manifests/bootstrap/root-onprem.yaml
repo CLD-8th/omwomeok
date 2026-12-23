@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: omwomeok-api-root-onprem
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:<github_org>/project3-team04-omwomeok-manifests.git
+    targetRevision: main
+    path: clusters/onprem
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      selfHeal: true

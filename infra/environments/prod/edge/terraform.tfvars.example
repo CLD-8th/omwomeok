@@ -1,0 +1,5 @@
+aws_account_id   = "REPLACE_ACCOUNT_ID"
+owner_student_id = "<owner_id>" # edge 루트 담당 (apply 실행자가 아니라 담당자로 고정)
+team_tag         = "34"    # 룰북: 4팀 = 34
+
+# maintenance_bucket_name = "<s3_bucket>"

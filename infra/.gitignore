@@ -1,0 +1,50 @@
+# Terraform 상태 / 캐시 (상태 파일에 비밀 정보가 들어갈 수 있음)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+# 감시 스크립트 기록 (scripts/watch-version.sh 를 돌린 폴더에 생김)
+watch-version-*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# 변수 파일 (키/비밀번호 포함 가능) - 예시는 .example 로만 올림
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# 비밀 정보 (절대 커밋 금지)
+.env
+.env.*
+*.pem
+*.key
+credentials
+.aws/
+
+# WireGuard / SSH 키
+wg0.conf
+*.conf.secret
+privatekey
+*.privatekey
+presharedkey
+id_rsa
+id_ed25519
+*.ppk
+
+# Lambda 빌드 결과물
+*.zip
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,21 @@
+name: Omwomeok CI
+
+on:
+  pull_request:
+    branches: [main]
+    # 문서만 바뀐 커밋은 실행하지 않음 (self-hosted runner 는 한 번에 하나씩 처리, 12/10)
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  workflow_dispatch:
+# 워크 플로 전체 기본 권한(읽기)
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    uses: ./.github/workflows/_test.yml

@@ -1,0 +1,27 @@
+# 테스트는 메모리 DB(H2, MySQL 모드)로 돌림 · 실제 DB 나 AWS 에 닿지 않음
+spring:
+  datasource:
+    url: jdbc:h2:mem:omwomeok;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+management:
+  server:
+    port: -1
+
+app:
+  served-env: test
+  # 테스트에서는 만료 처리를 직접 호출해 확인함
+  hold-cleanup:
+    enabled: false
+  jwt:
+    # 테스트 전용 값 (실제 환경은 JWT_SECRET 으로 주입)
+    secret: test-only-secret-key-for-unit-tests-0123456789
+    ttl-minutes: 5
+  # 사진은 메모리 저장소에 둠 (S3 에 닿지 않음)
+  storage:
+    type: memory
+    upload-enabled: true

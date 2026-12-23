@@ -1,0 +1,50 @@
+# 채울 값은 각 줄 위에 '팀이 채울 값' 으로 표시함 (검색 : grep -rn "팀이 채울 값" .)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omwomeok-api
+spec:
+  # 팀이 채울 값: replicas · 아래 resources 는 초당 10 / 100건 부하 테스트 뒤 조정 (앱 담당 + EKS 담당)
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: omwomeok-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: omwomeok-api
+    spec:
+      serviceAccountName: omwomeok-api
+      containers:
+        - name: omwomeok-api
+          image: omwomeok-api
+          # 팀이 채울 값: 포트 8080(http) · 8081(metrics) 이 앱과 맞는지 · /actuator/prometheus 가 어느 포트인지 (앱 담당 + 온프레미스 담당)
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: metrics
+              containerPort: 8081
+          envFrom:
+            - configMapRef:
+                name: omwomeok-api
+            - secretRef:
+                name: omwomeok-api
+          readinessProbe:
+            httpGet:
+              # 팀이 채울 값: 앱의 헬스 경로가 /health 인지 (앱 담당)
+              path: /health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+          # 팀이 채울 값: 요청 · 제한 값 (부하 테스트 뒤 조정)
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]

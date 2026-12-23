@@ -1,0 +1,53 @@
+2026-12-22 | github-actions[bot] | Deploy Omwomeok 23aefa2 (base image tag)
+2026-12-22 | hjy | docs: 캐시를 두지 않기로 한 결정에 맞춰 Redis · ElastiCache 설명 정리 (ADR-007 변경)
+2026-12-21 | HYUNZ-play | Revert "test: 잘못된 버전 배포 재측정 (없는 이미지 태그)"
+2026-12-21 | HYUNZ-play | test: 잘못된 버전 배포 재측정 (없는 이미지 태그)
+2026-12-21 | github-actions[bot] | Deploy Omwomeok 152d25a (base image tag)
+2026-12-21 | hjy | chore(app): 쓰지 않는 REDIS_HOST 자리 표시 줄 삭제 (ADR-007 변경)
+2026-12-18 | HYUNZ-play | revert: 잘못된 버전 배포 테스트 종료, newTag 를 7a38336 으로 복구
+2026-12-18 | HYUNZ-play | test: 잘못된 버전 배포 대응 테스트 2차 (newTag 따옴표)
+2026-12-18 | HYUNZ-play | bad-version
+2026-12-16 | github-actions[bot] | Deploy Omwomeok 7a38336 (base image tag)
+2026-12-15 | github-actions[bot] | Deploy Omwomeok 8bfb359 (base image tag)
+2026-12-14 | HYUNZ-play | fix(eks): 종료 허용 시간 50초 (preStop 20 + 정상 종료 30)
+2026-12-14 | hjy | fix(eks): 새 Pod 가 ALB 에서 healthy 된 뒤에 옛 Pod 끄기 (readiness gate)
+2026-12-11 | HYUNZ-play | fix(eks): Pod 종료 전 20초 대기 (축소·배포 때 ALB 502/504 방지)
+2026-12-11 | minimin0416 | fix(onprem): HPA 늘리는 속도 제한 (기동 중 Pod 폭주 방지)
+2026-12-10 | hjy | docs(argocd): Git 확인 주기 1분 설정 기록 (ADR-013)
+2026-12-10 | github-actions[bot] | Deploy Omwomeok 0622c40 (base image tag)
+2026-12-10 | HYUNZ-play | fix: Pod 당 DB 연결 수 4로 제한 (RDS 연결 한도)
+2026-12-09 | HYUNZ-play | fix: node-exporter 끔 (Node 당 Pod 수 제한)
+2026-12-09 | HYUNZ-play | feat: EKS 모니터링 추가 (Prometheus, Grafana)
+2026-12-08 | github-actions[bot] | Deploy Omwomeok 31634f8 (base image tag)
+2026-12-07 | hjy | fix(argocd): PruneLast 추가 (옛 ConfigMap 은 새 Pod 가 다 뜬 뒤 지움 · 리뷰 반영)
+2026-12-07 | hjy | fix(argocd): 앱 Application 에 prune 켬 (옛 ConfigMap 이 남아 OutOfSync)
+2026-12-07 | hjy | fix(eks): TargetGroupBinding 에 ALB 보안 그룹 ID 채움 (12/07 ALB 생성)
+2026-12-04 | hjy | feat(onprem): Pending Pod 수를 CloudWatch 로 보내는 Prometheus · pending-reporter 추가 (ADR-005)
+2026-12-03 | hjy23 | fix(config): use shared JDBC settings in both clusters
+2026-12-03 | hjy23 | fix(eks): scope Argo diff to exclude generated webhook TLS
+2026-12-03 | hjy23 | feat(eks): install application controllers with Argo CD
+2026-12-03 | github-actions[bot] | Deploy Omwomeok 4f9bf73 (base image tag)
+2026-12-03 | HYUNZ-play | S3_BUCKET 에 사진 버킷 이름 반영 (<s3_bucket>)
+2026-12-02 | juneee1230 | Add external-secrets.yml for Argo CD deployment
+2026-12-01 | hjy | feat(eks): 과제 01 Cluster Autoscaler 설치 (Argo CD · 차트 9.60.0 = 1.37.0)
+2026-11-30 | hjy | refactor: HPA 를 base 로 옮기고 온프레미스는 최대 Pod 수만 크게 · 온프레미스 metrics-server 추가
+2026-11-30 | hjy | docs: team04-onprem-app 키를 '읽기 전용 키'로 부르던 표현 정리
+2026-11-30 | hjy | fix: 사진 저장소를 S3 단일로 변경 (ADR-004 B안, MinIO 폐기)
+2026-11-30 | hjy | feat(onprem): HPA 추가 · 롤링 업데이트 maxSurge 0 (ADR-005)
+2026-11-30 | HYUNZ-play | docs: 저장소 비공개 전환과 ALB Controller 지원 버전 반영 (리뷰 반영)
+2026-11-26 | HYUNZ-play | refactor: TargetGroupBinding 을 대상 그룹 이름으로 가리킴 · 저장소 공개 유지 (ADR-011)
+2026-11-26 | HYUNZ-play | fix: 사진 저장소 설정 (EKS S3_ENDPOINT 비움 · 온프레미스 MinIO 키 연결)
+2026-11-25 | HYUNZ-play | chore: Argo CD repoURL 을 SSH 주소로 변경 (비공개 저장소를 읽기 전용 deploy key 로 읽기 위함)
+2026-11-25 | HYUNZ-play | docs: README를 Rule Book에 맞춰 수정 (Slack 채널, PR 규칙, 직접 작업 기록, 화면에 비밀이 남지 않게)
+2026-11-25 | HYUNZ-play | chore: 레포 이름 변경(project3-team04-omwomeok-manifests)에 맞춰 Argo CD repoURL 수정
+2026-11-25 | HYUNZ-play | feat: 온프레미스 Application 에 replicas 비교 제외 추가, imagePullSecret 이름을 ecr-pull 로 확정
+2026-11-25 | HYUNZ-play | refactor: 이미지 태그를 base 한 곳으로 이동 (두 overlay 가 같은 태그를 물려받음)
+2026-11-25 | HYUNZ-play | docs: README에 ADR-011 · 요구사항 반영 (EKS 입구 연결, deploy key, 하나의 서비스 조건)
+2026-11-24 | HYUNZ-play | fix: base/external-secret.yaml 이 .gitignore 에 걸려 빠져 있던 문제 수정
+2026-11-24 | HYUNZ-play | docs: 팀이 채울 값 자리에 꺾쇠 표시 추가
+2026-11-24 | HYUNZ-play | feat: eks TargetGroupBinding에 networking.ingress 추가
+2026-11-24 | HYUNZ-play | fix: ExternalSecret를 base로 이동, onprem SecretStore 추가, 라벨 · nodePort 확정
+2026-11-24 | HYUNZ-play | docs: README 구성 그림과 비밀값 설명 수정
+2026-11-23 | HYUNZ-play | fix: team04 이름 규칙 반영, onprem NodePort · eks TargetGroupBinding 추가
+2026-11-23 | HYUNZ-play | feat: onprem · eks overlay와 Argo CD 앱 뼈대 추가
+2026-11-23 | HYUNZ-play | docs: README 및 .gitignore 추가

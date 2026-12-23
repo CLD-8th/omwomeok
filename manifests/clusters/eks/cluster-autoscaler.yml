@@ -1,0 +1,46 @@
+# 과제 01 Node 자동 확장 (ADR-012) : EKS 에서 Pod 가 Node 를 기다리면 (Pending) 노드 그룹을 최대 4대까지 늘리고, 남으면 줄임
+# - 권한은 infra 의 Pod Identity 역할 team04-prod-pod-cluster-autoscaler (팀 노드 그룹의 Auto Scaling 그룹만 조절)
+#   → ServiceAccount 이름 cluster-autoscaler (kube-system) 를 infra 와 맞춤
+# - 노드 그룹은 Auto Scaling 그룹 태그 (k8s.io/cluster-autoscaler/enabled · /team04-prod-eks=owned) 로 찾음 (infra 가 붙임)
+# - 19시 정지 · 09시 시작 : 런북 절차로 이 Deployment 를 0 → 노드 0 / 노드 3 → 1 로 바꿈 · replicas 는 Argo CD 가 되돌리지 않게 비교에서 뺌
+# - 차트 9.60.0 = Cluster Autoscaler 1.37.0 (EKS Kubernetes 1.37 과 같은 버전, 2026-11)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cluster-autoscaler-eks
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://kubernetes.github.io/autoscaler
+    chart: cluster-autoscaler
+    targetRevision: 9.60.0
+    helm:
+      valuesObject:
+        cloudProvider: aws
+        awsRegion: ap-northeast-2
+        autoDiscovery:
+          clusterName: team04-prod-eks
+        rbac:
+          serviceAccount:
+            create: true
+            name: cluster-autoscaler
+        extraArgs:
+          balance-similar-node-groups: true
+          expander: least-waste
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - RespectIgnoreDifferences=true

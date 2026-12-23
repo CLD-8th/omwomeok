@@ -1,0 +1,9 @@
+# 실제 값으로 바꾼 뒤 terraform.tfvars에 저장하세요. 이 예시는 바로 plan할 수 없습니다.
+aws_account_id   = "REPLACE_ACCOUNT_ID"
+owner_student_id = "<owner_id>" # data 루트 담당 (apply 실행자가 아니라 담당자로 고정)
+team_tag         = "34"    # 룰북: 4팀 = 34
+
+# 룰북: team04-<용도>-<만든 날짜> · 버킷 이름은 전 세계에서 유일해야 해서 날짜를 붙임
+# apply 하는 날짜로 맞추고, 만든 뒤에는 바꾸지 않음
+image_bucket_name       = "<s3_bucket>"
+noncurrent_version_days = 7

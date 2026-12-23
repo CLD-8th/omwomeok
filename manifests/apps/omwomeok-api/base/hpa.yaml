@@ -1,0 +1,23 @@
+# 채울 값은 각 줄 위에 '팀이 채울 값' 으로 표시함 (검색 : grep -rn "팀이 채울 값" .)
+# HPA 는 두 환경이 같으므로 base 에 하나만 둠 (두 overlay 에 같은 값을 복사하지 않음 · 설계 1-5)
+# 온프레미스만 최대 Pod 수를 overlay 에서 바꿈 (용량보다 커야 Pending → 전환 조건 ②, ADR-005)
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: omwomeok-api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: omwomeok-api
+  # 팀이 채울 값: 최소 · 최대 Pod 수 (부하 테스트 뒤 조정, EKS 담당 + 앱 담당) · 최대 4 는 EKS Node 최대 4대와 맞춤 (ADR-012)
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          # 팀이 채울 값: CPU 목표 비율
+          averageUtilization: 70

@@ -1,0 +1,36 @@
+# 비밀 정보 (절대 커밋 금지)
+secret.yaml
+secrets.yaml
+*-secret.yaml
+*-secrets.yaml
+!*-secret.example.yaml
+# ExternalSecret 은 비밀 값이 아니라 Secrets Manager 참조만 담음 → 커밋함 (*-secret.yaml 규칙에 걸리지 않게 예외)
+!external-secret.yaml
+.env
+.env.*
+*.pem
+*.key
+kubeconfig
+*.kubeconfig
+admin.conf
+
+# kubeadm join 토큰
+join*.sh
+*join-command*
+*token*
+
+# kustomize / helm 빌드 결과물
+rendered/
+*.rendered.yaml
+charts/*.tgz
+
+# 임시 파일
+*.log
+*.bak
+*.tmp
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

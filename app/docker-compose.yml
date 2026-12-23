@@ -1,0 +1,36 @@
+# 로컬 · VM 에서 앱을 시험하기 위한 DB (AWS 가 열리기 전의 임시 대용품)
+# 실제 구조에서는 DB 가 AWS 의 RDS 하나이고, 온프레미스 앱은 터널로 그곳에 접속함 (ADR-001)
+# 캐시는 두지 않기로 바꿨음 (ADR-007 변경). redis 는 앱 설정에 항목이 남아 있어서 로컬에서만 같이 띄움
+#
+# 사용: cp .env.example .env  →  값 채우기  →  docker compose up -d
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: omwomeok
+      MYSQL_USER: omwomeok
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 를 .env 에 설정}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD 를 .env 에 설정}
+    # 앱이 같은 VM 에서 접속하므로 밖에는 열지 않음
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  mysql-data:

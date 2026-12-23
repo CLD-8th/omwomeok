@@ -1,0 +1,26 @@
+# 예비 경로(쿠버네티스에 직접 묻기)에 필요한 권한 : omwomeok 의 Pod 목록 조회만
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pending-reporter
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pending-reporter
+rules:
+- apiGroups: [""]
+  resources: [pods]
+  verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pending-reporter
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pending-reporter
+subjects:
+- kind: ServiceAccount
+  name: pending-reporter

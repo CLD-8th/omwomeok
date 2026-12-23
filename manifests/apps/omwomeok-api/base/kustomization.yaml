@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- service-account.yaml
+- deployment.yaml
+- service.yaml
+- external-secret.yaml
+- hpa.yaml
+
+# 이미지 주소와 태그는 두 overlay 가 같아야 하므로 base 한 곳에만 둠 (특강 5) · overlay 에는 images 를 두지 않음
+# CI(deploy.yml)가 이 파일의 newTag 만 바꿈 · 두 클러스터가 같은 버전이 됨
+  # 팀이 채울 값: <account_id> = AWS 계정 ID (EKS 담당)
+  # <image_tag> 는 CI(deploy.yml)가 커밋 앞 7자리로 덮어씀 · 직접 채우지 않음
+images:
+- name: omwomeok-api
+  newName: <aws_account>.dkr.ecr.ap-northeast-2.amazonaws.com/team04/omwomeok
+  newTag: "23aefa2"

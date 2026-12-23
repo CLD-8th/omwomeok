@@ -1,0 +1,73 @@
+# EKS 모니터링 : Prometheus · Grafana (골든 시그널)
+# - 경보는 CloudWatch → SNS 가 맡으므로 Alertmanager 는 끔
+# - 디스크 없이 시작 : Pod 가 다시 뜨면 (19시 정지 포함) 지난 기록은 사라짐
+# - Grafana 관리자 비밀번호는 Git 에 두지 않음 : Secret monitoring/grafana-admin 을 미리 만듦
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring-eks
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: 94.5.0
+    helm:
+      releaseName: monitoring
+      valuesObject:
+        alertmanager:
+          enabled: false
+        # Node 당 Pod 17개 제한 : DaemonSet 이 꽉 찬 Node 에서 Pending 이 됨
+        nodeExporter:
+          enabled: false
+        # EKS 컨트롤 플레인은 AWS 가 관리해 수집할 수 없음
+        kubeControllerManager:
+          enabled: false
+        kubeScheduler:
+          enabled: false
+        kubeEtcd:
+          enabled: false
+        kubeProxy:
+          enabled: false
+        grafana:
+          admin:
+            existingSecret: grafana-admin
+            userKey: admin-user
+            passwordKey: admin-password
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+        prometheus:
+          prometheusSpec:
+            retention: 1d
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 1Gi
+          # 앱 지표 (8081 /actuator/prometheus)
+          additionalPodMonitors:
+            - name: omwomeok-api
+              namespaceSelector:
+                matchNames:
+                  - omwomeok
+              selector:
+                matchLabels:
+                  app.kubernetes.io/name: omwomeok-api
+              podMetricsEndpoints:
+                - port: metrics
+                  path: /actuator/prometheus
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - CreateNamespace=true
+      # CRD 가 커서 일반 apply 로는 실패함
+      - ServerSideApply=true

@@ -1,0 +1,58 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aws-load-balancer-controller-eks
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://aws.github.io/eks-charts
+    chart: aws-load-balancer-controller
+    targetRevision: "3.7.0"
+    helm:
+      valuesObject:
+        clusterName: team04-prod-eks
+        region: ap-northeast-2
+        vpcId: <vpc_id>
+        serviceAccount:
+          create: true
+          name: aws-load-balancer-controller
+        # ADR-011: ALB와 대상 그룹은 Terraform이 만들고 컨트롤러는 Pod 대상을 등록한다.
+        enableBackendSecurityGroup: false
+        enableServiceMutatorWebhook: false
+        createIngressClassResource: false
+        enableShield: false
+        enableWaf: false
+        enableWafv2: false
+        controllerConfig:
+          featureGates:
+            ALBGatewayAPI: false
+            NLBGatewayAPI: false
+            EnableServiceController: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  # 차트가 렌더링할 때마다 생성하는 웹훅 인증서 필드만 상태 비교에서 제외한다.
+  ignoreDifferences:
+    - group: ""
+      kind: Secret
+      name: aws-load-balancer-tls
+      namespace: kube-system
+      jsonPointers:
+        - /data/ca.crt
+        - /data/tls.crt
+        - /data/tls.key
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+      name: aws-load-balancer-webhook
+      jqPathExpressions:
+        - .webhooks[].clientConfig.caBundle
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      name: aws-load-balancer-webhook
+      jqPathExpressions:
+        - .webhooks[].clientConfig.caBundle
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - ServerSideApply=true

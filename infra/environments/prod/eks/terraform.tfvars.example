@@ -1,0 +1,39 @@
+# 실제 값으로 바꾼 뒤 terraform.tfvars에 저장하세요. 이 예시는 바로 plan할 수 없습니다.
+aws_account_id           = "REPLACE_ACCOUNT_ID"
+owner_student_id         = "<owner_id>" # eks 루트 담당 (apply 실행자가 아니라 담당자로 고정)
+team_tag                 = "34"    # 룰북: 4팀 = 34
+permissions_boundary_arn = "REPLACE_STUDENT_BOUNDARY_ARN"
+kubernetes_version       = "1.37"
+node_desired_size        = 3
+
+# 앱 CI: main 브랜치만 임시 AWS 권한으로 이 ECR에 push할 수 있다.
+ecr_repository_name           = "team04/omwomeok"
+github_actions_subject_prefix = "repo:<github_org>@320804158/project3-team04-omwomeok-app@1468242900"
+github_actions_branch         = "main"
+
+# Secrets Manager 비밀이 준비되면 데이터 연동을 켭니다. 사진 버킷 권한은 별도로 설정합니다.
+# DB 암호나 AWS 키를 여기에 입력하지 않습니다.
+enable_app_data_access = false
+image_bucket_name      = "<s3_bucket>"
+db_secret_kms_key_arn  = null
+
+# describe-addon-versions로 서울 리전 / 1.37 호환성을 확인한 기본(default) 버전 (12/01 조회). Kubernetes 버전을 바꾸면 다시 조회합니다.
+addon_versions = {
+  vpc-cni                = "v1.22.4-eksbuild.14"
+  coredns                = "v1.14.7-eksbuild.35"
+  kube-proxy             = "v1.37.0-eksbuild.39"
+  eks-pod-identity-agent = "v1.4.1-eksbuild.3"
+  aws-ebs-csi-driver     = "v1.68.1-eksbuild.1"
+  metrics-server         = "v0.9.1-eksbuild.2"
+}
+
+# 초기 구축: 관리용 EC2 역할로 접속한다. 팀원 ARN은 나중에 추가한다.
+team_access_entries = {}
+
+# 추가할 때의 예시(사용 전 실제 ARN 및 승인된 정책 확인):
+# team_access_entries = {
+#   member = {
+#     principal_arn = "arn:aws:iam::123456789012:user/REPLACE_USER"
+#     policy_name   = "AmazonEKSViewPolicy"
+#   }
+# }

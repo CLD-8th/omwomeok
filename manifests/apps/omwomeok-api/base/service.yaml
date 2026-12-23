@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: omwomeok-api
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: omwomeok-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

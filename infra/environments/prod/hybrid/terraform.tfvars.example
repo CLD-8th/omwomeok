@@ -1,0 +1,25 @@
+# 실제 값으로 바꾼 뒤 terraform.tfvars에 저장하세요. 이 예시는 바로 plan할 수 없습니다.
+aws_account_id           = "REPLACE_ACCOUNT_ID"
+owner_student_id         = "<owner_id>" # hybrid 루트 담당 (apply 실행자가 아니라 담당자로 고정)
+team_tag                 = "34"    # 룰북: 4팀 = 34
+permissions_boundary_arn = "REPLACE_STUDENT_BOUNDARY_ARN"
+
+# 터널 (README 대역 표)
+tunnel_cidr    = "192.168.200.0/24"
+wg_listen_port = 51820
+
+# 프라이빗 데이터 라우팅 테이블은 network 루트에서 생성된 뒤 자동 조회한다.
+tunnel_route_table_names = ["team04-prod-public-rt", "team04-prod-private-app-rt"]
+
+# <permissions_boundary> 가 logs 권한을 허용하는지 확인한 뒤 true
+enable_flow_logs = false
+
+# 전환 (ADR-005 · ADR-011) — 경보 동작은 SNS team04-prod-switch 로 고정
+slow_threshold_seconds = 2     # 느림 경보 기준 (p90 초)
+enable_slow_switch     = false # true 면 느림 경보도 0:100 전환
+
+# ALB (ADR-011)
+onprem_target_ips = ["192.168.200.10", "192.168.200.11", "192.168.200.12", "192.168.200.20", "192.168.200.21", "192.168.200.22"] # .20~.22 = 서브 (클러스터 담당 PC 못 쓰는 날)
+eks_target_port   = 8080
+# ACM 인증서가 생기면 넣는다 (서울 리전). 비우면 HTTP 80 만
+# alb_certificate_arn = "REPLACE_ACM_CERT_ARN"

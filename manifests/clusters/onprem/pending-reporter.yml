@@ -1,0 +1,19 @@
+# Pending Pod 수를 CloudWatch 로 보내는 프로그램 (ADR-005 전환 조건 ②) · 온프레미스에만 설치
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pending-reporter-onprem
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:<github_org>/project3-team04-omwomeok-manifests.git
+    targetRevision: main
+    path: apps/pending-reporter
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: omwomeok
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - CreateNamespace=true

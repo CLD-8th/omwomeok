@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: omwomeok-api-onprem
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:<github_org>/project3-team04-omwomeok-manifests.git
+    targetRevision: main
+    path: apps/omwomeok-api/overlays/onprem
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: omwomeok
+  # Pod 수는 비교에서 뺌 : 전환 시연에서 온프레미스를 멈춰도 (replicas=0) Argo CD 가 되돌리지 않음 · EKS 와 같은 설정 (특강 4 · 5)
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: omwomeok-api
+      namespace: omwomeok
+      jsonPointers:
+        - /spec/replicas
+  syncPolicy:
+    # prune : 설정을 바꿀 때마다 Kustomize 가 이름이 다른 ConfigMap 을 새로 만들므로, Git 에서 사라진 옛 것은 Argo CD 가 지움 (12/07 · 옛 ConfigMap 이 남아 OutOfSync)
+    automated:
+      prune: true
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+      # 옛 ConfigMap 은 새 Pod 가 다 뜬 뒤 마지막에 지움 (앱 담당 리뷰)
+      - PruneLast=true

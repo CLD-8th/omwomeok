@@ -1,0 +1,118 @@
+# 채울 값은 각 줄 위에 '팀이 채울 값' 으로 표시함 (검색 : grep -rn "팀이 채울 값" .)
+name: Omwomeok Deploy
+
+on:
+  push:
+    branches: [main]
+    # 문서만 바뀐 커밋은 실행하지 않음 (self-hosted runner 는 한 번에 하나씩 처리, 12/10)
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 같은 브랜치의 새 실행이 오면 이전 실행을 취소 (self-hosted runner 는 한 번에 하나씩 처리 · 강사 안내 06-2, 12/10)
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/_test.yml
+
+  publish:
+    name: Publish image to ECR
+    needs: test
+    runs-on: [self-hosted, linux, team04]
+    timeout-minutes: 30
+    # OIDC로 AWS 임시 자격 증명 발급
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ap-northeast-2
+      # 팀이 채울 값: GitHub Actions 변수 ECR_REPOSITORY = ECR 저장소 이름 (EKS 담당 / Terraform)
+      ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+    outputs:
+      image: ${{ steps.image.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          # 팀이 채울 값: GitHub Actions 변수 AWS_ROLE_ARN = CI 가 맡을 OIDC 역할 ARN (EKS 담당 / Terraform)
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Log in to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push image
+        id: image
+        env:
+          ECR_REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          : "${ECR_REPOSITORY:?Set the ECR_REPOSITORY repository variable}"
+          # 이미지 태그 = 커밋 SHA 앞 7자리
+          tag="${GITHUB_SHA:0:7}"
+          image="$ECR_REGISTRY/$ECR_REPOSITORY:$tag"
+          # ECR 은 IMMUTABLE 이라 같은 태그를 다시 push 할 수 없음 → 같은 커밋을 다시 실행하면 빌드 · push 를 건너뜀
+          # 없는 태그는 failures 로 돌아오고 명령은 성공(0) · 권한은 CI 역할에 있는 ecr:BatchGetImage 로 충분
+          found="$(aws ecr batch-get-image --repository-name "$ECR_REPOSITORY" \
+            --image-ids imageTag="$tag" --query 'length(images)' --output text)"
+          if [[ "$found" != "0" ]]; then
+            echo "Image tag $tag already exists in ECR; skipping build and push."
+            printf 'ECR image (already existed, not rebuilt): `%s`\n' "$image" >> "$GITHUB_STEP_SUMMARY"
+          else
+            # 앱 안의 버전(/version)도 이미지 태그와 같은 값으로 맞춤
+            docker build --build-arg APP_VERSION="$tag" --tag "$image" .
+            docker push "$image"
+            printf 'ECR image: `%s`\n' "$image" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          printf 'ref=%s\n' "$image" >> "$GITHUB_OUTPUT"
+
+  update-manifests:
+    name: Update image tag in manifests base
+    needs: publish
+    runs-on: [self-hosted, linux, team04]
+    timeout-minutes: 10
+    steps:
+      - name: Check out manifests
+        uses: actions/checkout@v7
+        with:
+          repository: <github_org>/project3-team04-omwomeok-manifests
+          ref: main
+          # 매니페스트 쓰기용 Deploy Key
+          # 팀이 채울 값: GitHub Actions 비밀 MANIFESTS_DEPLOY_KEY = manifest 저장소 쓰기용 Deploy Key
+          ssh-key: ${{ secrets.MANIFESTS_DEPLOY_KEY }}
+      - name: Write back the published image
+        working-directory: apps/omwomeok-api/base
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISHED_IMAGE: ${{ needs.publish.outputs.image }}
+        run: |
+          : "${PUBLISHED_IMAGE:?Expected a published ECR image}"
+          # 이전 커밋의 재실행은 매니페스트 갱신 생략
+          current_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$current_sha" != "$GITHUB_SHA" ]]; then
+            echo "Skipping manifest update because a newer app commit is on main."
+            exit 0
+          fi
+
+          # ECR 주소(newName)와 태그(newTag)는 base 한 곳에만 있음 · 두 overlay 가 같은 값을 물려받아 두 클러스터가 같은 버전이 됨
+          kustomize edit set image "omwomeok-api=$PUBLISHED_IMAGE"
+          sed -i -E 's/^([[:space:]]*newTag:[[:space:]]*)([^"[:space:]]+)[[:space:]]*$/\1"\2"/' kustomization.yaml
+          git add -- kustomization.yaml
+          # 변경이 있을 때만 커밋
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Deploy Omwomeok ${PUBLISHED_IMAGE##*:} (base image tag)"
+          git push origin HEAD:main

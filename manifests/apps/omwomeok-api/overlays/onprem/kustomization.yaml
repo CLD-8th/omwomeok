@@ -1,0 +1,122 @@
+# 채울 값은 각 줄 위에 '팀이 채울 값' 으로 표시함 (검색 : grep -rn "팀이 채울 값" .)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# 온프레미스 : ALB 대상 그룹(NodePort) · Pod Identity 없음 → team04-onprem-app 키로 Secrets Manager 를 읽음 (비밀은 읽기만, ADR-009) · eks 와 다른 부분만 둠
+resources:
+- ../../base
+- secret-store.yaml
+
+# 위치(site)와 단계(environment)는 다른 축 (요구사항 §10) · selector 에는 넣지 않음
+labels:
+- pairs:
+    site: onprem
+    environment: prod
+  includeSelectors: false
+
+configMapGenerator:
+- literals:
+  - AWS_REGION=ap-northeast-2
+  - SERVED_ENV=onprem
+  - UPLOAD_ENABLED=true
+  - HOLD_TTL_MINUTES=5
+  # DB_URL은 공용 앱 Secret(team04/prod/omwomeok-api)에서 받는다.
+  # S3_ENDPOINT 는 비워 둠 : 사진은 두 환경 모두 AWS S3 하나에 저장 (ADR-004 B안, 11/30) · 비어 있으면 앱이 AWS S3 기본 주소로 감
+  - S3_ENDPOINT=
+  - S3_BUCKET=<s3_bucket>
+  - SPRING_PROFILES_ACTIVE=monitoring
+  # Pod 당 DB 연결 수 (기본 10) : db.t4g.micro 연결 한도를 넘지 않게 (서브에서 Too many connections 발견, 12/10)
+  - SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE=4
+  name: omwomeok-api
+
+# ECR 이미지를 받기 위한 Secret (읽기 전용 사용자 · 토큰 12시간마다 갱신)
+patches:
+# HPA 최대 Pod 수 : 온프레미스만 크게 (HPA 자체는 base · 설계 1-5 · ADR-005)
+# Node 를 늘릴 수 없는 온프레미스에서 Pod 를 용량보다 많이 늘려야 자리가 차고 Pending 이 남 → 전환 조건 ②
+# 팀이 채울 값: 최대 Pod 수 > (Worker 들의 할당 가능 CPU ÷ 250m) 와 (할당 가능 메모리 ÷ 512Mi) 중 큰 값 · 클러스터 담당 PC VM 크기 확인 뒤 조정 (클러스터 담당 + EKS 담당) · 10 은 시작값
+- target:
+    kind: HorizontalPodAutoscaler
+    name: omwomeok-api
+  patch: |-
+    - op: replace
+      path: /spec/maxReplicas
+      value: 10
+    # 늘리는 속도 제한 : 기동 중 CPU(요청 250m 의 3~4배)를 부하로 보고 2 → 8개로 한 번에 늘던 문제 (서브 12/11, VM 켤 때마다 반복)
+    # 2분 동안 계속 높을 때만 · 1분에 최대 2개씩 → 진짜 과부하면 몇 분 안에 최대치까지 차서 Pending 은 그대로 남음 (전환 조건 ②)
+    # 줄이는 쪽은 기본값 (5분)
+    - op: add
+      path: /spec/behavior
+      value:
+        scaleUp:
+          stabilizationWindowSeconds: 120
+          selectPolicy: Max
+          policies:
+          - type: Pods
+            value: 2
+            periodSeconds: 60
+# 롤링 업데이트 : 새 Pod 를 먼저 띄우지 않음 (ADR-005 · 「1. 설계」 1-5 환경 차이 표)
+# 온프레미스는 자리가 빠듯해 먼저 띄운 Pod 가 Pending 이 되면 1분 뒤 EKS 로 전환되는 오탐이 남 · 대신 배포 중 잠깐 Pod 1개로 처리
+- target:
+    kind: Deployment
+    name: omwomeok-api
+  patch: |-
+    - op: add
+      path: /spec/strategy
+      value:
+        type: RollingUpdate
+        rollingUpdate:
+          maxSurge: 0
+          maxUnavailable: 1
+# ALB 대상 그룹(onprem, IP)이 노드의 NodePort 로 들어옴 (사진 : 평소 처리 · NodePort)
+# nodePort 30080 으로 고정 (요구사항 §10) · ALB 대상 그룹 포트와 같아야 함
+- target:
+    kind: Service
+    name: omwomeok-api
+  patch: |-
+    - op: replace
+      path: /spec/type
+      value: NodePort
+    - op: add
+      path: /spec/ports/0/nodePort
+      value: 30080
+- target:
+    kind: Deployment
+    name: omwomeok-api
+  patch: |-
+    - op: add
+      path: /spec/template/spec/imagePullSecrets
+      value:
+        # ECR 읽기 전용 사용자의 토큰(12시간 유효)으로 만든 Secret · k8s-control 의 예약 작업이 6시간마다 · VM 을 켠 직후에 갱신함 (특강 5)
+        # 팀이 채울 값: 읽기 전용 IAM 사용자 키 · 갱신 스크립트 설치 (앱 담당 + EKS 담당)
+        - name: ecr-pull
+# S3 접속 키 (FR-15 · FR-16 사진 업로드, ADR-004 B안 · 11/30 MinIO 폐기)
+# 온프레미스 앱 Pod 는 Pod Identity 를 못 쓰므로 Rule Book 의 온프레미스 앱 전용 사용자 team04-onprem-app 의 키를 씀 (권한 : 팀 사진 버킷 읽기 · 쓰기 · 삭제 · 강사 발급)
+# 전용 변수 S3_ACCESS_KEY · S3_SECRET_KEY 로 줌 (앱이 이 둘이 있으면 이 키로, 없으면 AWS 기본 자격 증명으로 S3 에 접근)
+# Secret onprem-app-s3 는 저장소에 넣지 않고 클러스터에 직접 만듦 · 만드는 절차는 Notion 에 남김 (Rule Book)
+#   형태 : kubectl -n omwomeok create secret generic onprem-app-s3 --from-literal=access-key="$AK" --from-literal=secret-key="$SK"
+#          (값은 read -r -s 로 입력 · 화면 공유를 끄고 실행)
+# optional: true → Secret 이 없어도 Pod 는 뜸 · 사진 기능만 실패 (예약 기능은 영향 없음)
+- target:
+    kind: Deployment
+    name: omwomeok-api
+  patch: |-
+    - op: add
+      path: /spec/template/spec/containers/0/env
+      value:
+        - name: S3_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: onprem-app-s3
+              key: access-key
+              optional: true
+        - name: S3_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: onprem-app-s3
+              key: secret-key
+              optional: true
+
+# 팀이 채울 값 (값이 아니라 정할 것) :
+# - team04-onprem-app 키 Secret(aws-secrets-reader) 을 만드는 방법 : ESO 가 이 키로 DB_USER · DB_PASSWORD · JWT_SECRET 을 읽음 (비밀 값을 저장소에 넣지 않음)
+# - 온프레미스에 external-secrets 컨트롤러를 설치하는 방법
+# - 온프레미스 Pod 가 AWS 자원(RDS · S3)에 닿는 방법 : VPN 터널 · 자격 증명
+# - 노출 방법(Ingress · NodePort · LoadBalancer 구현)은 온프레미스 클러스터 구성 뒤에 결정

@@ -1,0 +1,53 @@
+# 온프레미스 Prometheus : Pending Pod 수를 세어 전환 조건 ② 에 씀 (ADR-005) · Pending 감지에 필요한 최소 구성
+# - CloudWatch 로 보내는 일은 apps/pending-reporter 가 함 (Prometheus 는 직접 보내지 못함)
+# - 사람용 Slack 알림(Alertmanager)은 필요할 때 켬 · 전환 경로에는 쓰지 않음
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prometheus-onprem
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: prometheus
+    # 차트 31.0.2 = Prometheus v3.16.0
+    targetRevision: 31.0.2
+    helm:
+      valuesObject:
+        server:
+          # pending-reporter 가 http://prometheus-server.monitoring 으로 물어봄
+          fullnameOverride: prometheus-server
+          # 자리가 꽉 차도 앱 Pod 보다 먼저 자리를 받음 (과부하일 때 세야 하므로)
+          priorityClassName: system-cluster-critical
+          global:
+            scrape_interval: 15s
+          retention: 1d
+          # 온프레미스에는 StorageClass 가 없음 · 다시 뜨면 지난 기록은 사라짐 (전환 판단에는 지금 값만 필요)
+          persistentVolume:
+            enabled: false
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+        kube-state-metrics:
+          priorityClassName: system-cluster-critical
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+        alertmanager:
+          enabled: false
+        prometheus-node-exporter:
+          enabled: false
+        prometheus-pushgateway:
+          enabled: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - CreateNamespace=true

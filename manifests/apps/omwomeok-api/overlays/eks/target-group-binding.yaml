@@ -1,0 +1,27 @@
+# ALB Controller 가 Pod IP 를 이 대상 그룹에 등록함 (Ingress 는 ALB 를 새로 만들어 쓰지 않음)
+# 대상 그룹은 ARN 대신 이름으로 가리킴 (ADR-011 확정) · ARN 은 다시 만들 때마다 바뀌고 계정 ID 가 들어감
+# - 이름은 Terraform 이 만드는 대상 그룹 B 의 이름과 정확히 같아야 함 (Rule Book : team04-prod-tg-eks · 유형 ip)
+# - targetGroupName 은 ALB Controller v2.11 이상에서만 지원됨
+# ⚠️ 12/04 확인 : EKS Pod 를 다시 배포해 대상 그룹 B 의 대상이 새 Pod 주소로 바뀌는지 (aws-load-balancer-controller #4438, 재현 안 된 채 닫힘)
+#    바뀌지 않으면 targetGroupARN 방식으로만 바꿈 (저장소는 11/26 부터 비공개 · Argo CD 는 읽기 전용 deploy key, ADR-011)
+apiVersion: elbv2.k8s.aws/v1beta1
+kind: TargetGroupBinding
+metadata:
+  name: omwomeok-api
+spec:
+  serviceRef:
+    name: omwomeok-api
+    port: 80
+  targetType: ip
+  targetGroupName: team04-prod-tg-eks
+  # ALB 가 Pod 로 들어오는 길을 연다 : ALB 보안 그룹 → Pod 8080 (특강 3 · 없으면 Health check 가 실패함)
+  networking:
+    ingress:
+      - from:
+          - securityGroup:
+              # ALB 보안 그룹 team04-prod-alb-sg (infra hybrid 루트 output alb_security_group_id · 12/07 생성)
+              # ALB 를 다시 만들면 ID 가 바뀌므로 이 값도 함께 바꿈
+              groupID: <sg_id>
+        ports:
+          - protocol: TCP
+            port: 8080

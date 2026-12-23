@@ -1,0 +1,50 @@
+2026-12-22 | hjy | docs(hybrid): Redis 문구 정리 (ADR-007 변경, 주석과 README만)
+2026-12-22 | hjy | docs: 캐시를 두지 않기로 한 결정에 맞춰 Redis · ElastiCache 설명 정리 (ADR-007 변경)
+2026-12-21 | hjy | chore: 감시 스크립트 기록 파일을 gitignore 에 추가
+2026-12-21 | hjy | feat(scripts): 감시 스크립트에 CloudFront 모드 · 점검 페이지 표시
+2026-12-21 | hjy | docs: README 에서 ElastiCache 내용 정리 (ADR-007 변경)
+2026-12-16 | hjy | feat(edge): CloudFront 점검 페이지 (ADR-008) · /version 감시 스크립트
+2026-12-15 | hjy | fix(hybrid): Slack Webhook 주소를 SSM 대신 Secrets Manager 에 (ADR-009 · 룰북)
+2026-12-15 | hjy | feat(hybrid): 전환 Lambda 가 Slack 으로 알림 보내기 (Webhook)
+2026-12-10 | hjy | feat(eks): 관리용 EC2 루트 디스크 8 → 30GB (self-hosted runner)
+2026-12-10 | hjy | feat(eks): 관리용 EC2 를 t3.medium 으로 (self-hosted runner)
+2026-12-09 | minimin0416 | hybrid: 대상 그룹 A에 서브 온프레미스 노드(.20~.22) 추가
+2026-12-09 | hjy | docs: 시작 · 종료 순서에 관리용 EC2 추가 (NAT 뒤에 시작)
+2026-12-08 | minimin0416 | fix(hybrid): EKS 정상 대상 없어 전환 건너뛰면 Lambda 재시도 (리뷰 반영)
+2026-12-08 | minimin0416 | chore(hybrid): archive provider lock
+2026-12-08 | minimin0416 | feat(hybrid): 전환 경보 · SNS · Lambda (ADR-005 · 011, 자동 복귀 없음)
+2026-12-08 | hjy | docs: 가중치 확인 명령의 우선순위 비교를 문자열로 고침
+2026-12-07 | hjy | docs: 밤사이 0:100 전환 막기 — 종료 전 전환 경보 동작 끄기 · 아침 가중치 확인 뒤 켜기 (12/04 피드백)
+2026-12-04 | minimin0416 | feat(hybrid): 입구 ALB · 대상 그룹 2개(onprem · eks) · 가중치 리스너 규칙 (ADR-011)
+2026-12-04 | minimin0416 | fix(hybrid): 경보 ARN output 제거 — 계정 ID 노출 방지, 이름만 내보냄
+2026-12-04 | minimin0416 | feat(hybrid): 온프레미스 Pending Pod 경보 (team04-prod-onprem-pending)
+2026-12-03 | hjy23 | feat(data): prepare shared MySQL and app DB settings
+2026-12-03 | hjy23 | feat(network): add private data subnets and VPN return route
+2026-12-03 | hjy23 | feat(data): provision shared JWT signing key
+2026-12-03 | hjy23 | chore(eks): document team image bucket input
+2026-12-03 | minimin0416 | feat(hybrid): 관리용 EC2 → 온프레미스 Node 점검 허용 (허브 SG · ICMP · 30080)
+2026-12-03 | minimin0416 | fix(hybrid): Peer 추가 시 syncconf 뒤 허브 개인 키 다시 설정
+2026-12-03 | minimin0416 | chore(data): provider lock 파일 · plan 파일 커밋 방지
+2026-12-03 | minimin0416 | docs(hybrid): Node 키는 없을 때만 생성 · 있으면 재사용 (리뷰 반영)
+2026-12-03 | minimin0416 | chore(hybrid): provider lock 파일
+2026-12-03 | minimin0416 | chore(hybrid): plan 파일(tfplan · plan.txt) 커밋 방지
+2026-12-03 | minimin0416 | feat(data): 사진 버킷 (ADR-004 B안 · 두 환경이 S3 하나 사용)
+2026-12-03 | minimin0416 | feat(hybrid): 허브 EC2 · WireGuard 터널 · 라우팅 · 보안 그룹 (ADR-006)
+2026-12-03 | hjy23 | fix(eks): 앱 CI의 GitHub OIDC 불변 식별자 반영
+2026-12-02 | hjy23 | feat(network): 4팀 VPC와 EKS 서브넷 구성
+2026-12-02 | hjy | fix(eks): 관리용 EC2 kubectl 을 v1.37.3 으로 (클러스터 1.37 과 맞춤)
+2026-12-02 | hjy | docs: 19시 종료 · 09시 시작 순서에 Cluster Autoscaler 단계와 EKS Node 명령 추가 (ADR-012)
+2026-12-01 | hjy | fix(eks): 정책 이름에 대상 추가 (룰북 team04-prod-<대상>-<용도>, 리뷰 반영)
+2026-12-01 | hjy | feat(eks): 과제 01 Cluster Autoscaler 권한 · 노드 수의 주인 정리 (ADR-012)
+2026-12-01 | hjy | feat(eks): Kubernetes 1.37 로 변경 (온프레미스 kubeadm 과 같은 버전) · 1.37 애드온 기본 버전
+2026-12-01 | hjy | docs(eks): Kubernetes 1.35 애드온 기본 버전 채움 (12/01 서울 리전 조회)
+2026-12-01 | hjy | docs: state 버킷 이름 <tfstate_bucket> 반영 (12/01 생성)
+2026-11-30 | hjy | docs: README 이미지 RPO 를 S3 단일 기준으로 수정 (ADR-004 B안)
+2026-11-30 | hjy | feat(eks): 앱 Pod 에 사진 버킷 쓰기 · 삭제 권한 (ADR-004 B안)
+2026-11-29 | hjy | refactor(eks): 룰북 이름 · 태그 · CI 조건 적용
+2026-11-25 | HYUNZ-play | docs: README를 Rule Book에 맞춰 수정 (VPC 대역, 이름 규칙, 태그 5개, 종료·시작 순서, PR 규칙)
+2026-11-25 | HYUNZ-play | docs: README에 ALB · 터널 · 대역 반영, ElastiCache 상시 가동으로 수정
+2026-11-25 | hjy | Prepare Team 4 production EKS Terraform root
+2026-11-24 | HYUNZ-play | docs: README 담당 섹션 작성 예정 표시에 꺾쇠 추가
+2026-11-24 | HYUNZ-play | docs: README 확인 표시 정리
+2026-11-23 | HYUNZ-play | docs: README 및 .gitignore 추가

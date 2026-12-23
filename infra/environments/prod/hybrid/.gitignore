@@ -1,0 +1,14 @@
+# Local inputs, Terraform state and generated files
+.terraform/
+backend.hcl
+*.tfvars
+!*.tfvars.example
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+tfplan
+plan.txt
+# 전환 Lambda zip (archive_file 이 plan 때 만든다)
+.build/
+out.json

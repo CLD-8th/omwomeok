@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: omwomeok-api-eks
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:<github_org>/project3-team04-omwomeok-manifests.git
+    targetRevision: main
+    path: apps/omwomeok-api/overlays/eks
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: omwomeok
+
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: omwomeok-api
+      namespace: omwomeok
+      jsonPointers:
+        - /spec/replicas
+        
+  syncPolicy:
+    # prune : 설정을 바꿀 때마다 Kustomize 가 이름이 다른 ConfigMap 을 새로 만들므로, Git 에서 사라진 옛 것은 Argo CD 가 지움 (12/07 · 옛 ConfigMap 이 남아 OutOfSync)
+    automated:
+      prune: true
+    # omwomeok namespace 에 라벨을 붙임 → ALB Controller 가 새 Pod 에 readiness gate 를 넣음
+    # 새 Pod 는 ALB 대상 그룹에서 healthy 가 된 뒤에야 Ready → 그 뒤에 옛 Pod 를 끔 (배포 중 ALB 502 방지 · manifests #20 의 짝)
+    # Pod 가 새로 만들어질 때만 적용됨 (이미 떠 있는 Pod 는 다음 배포 때부터)
+    managedNamespaceMetadata:
+      labels:
+        elbv2.k8s.aws/pod-readiness-gate-inject: enabled
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+      # 옛 ConfigMap 은 새 Pod 가 다 뜬 뒤 마지막에 지움 (앱 담당 리뷰)
+      - PruneLast=true

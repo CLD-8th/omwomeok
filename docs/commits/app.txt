@@ -1,0 +1,22 @@
+2026-12-22 | HYUNZ-play | chore: CI/CD 시연용 주석
+2026-12-22 | hjy | docs: 캐시를 두지 않기로 한 결정에 맞춰 Redis · ElastiCache 설명 정리 (ADR-007 변경)
+2026-12-21 | HYUNZ-play | fix(ci): newTag 를 항상 따옴표로 감싸 숫자 해시도 문자열로 쓰기
+2026-12-16 | HYUNZ-play | chore: 배포 시간 재측정용 주석
+2026-12-15 | HYUNZ-play | chore: 배포 시간 측정용 주석 추가
+2026-12-10 | hjy | ci: concurrency 를 강사 안내 06-2 예시대로 (배포도 이전 실행 취소)
+2026-12-10 | hjy | ci: 워크플로를 팀 self-hosted runner 에서 실행
+2026-12-08 | HYUNZ-play | docs: 양쪽 배포 확인용 README 수정
+2026-12-01 | HYUNZ-play | fix: 컨테이너 시간대를 KST 로 (예약 시각 판단이 UTC 로 9시간 어긋나던 문제)
+2026-12-01 | HYUNZ-play | ci: 같은 커밋 재실행 때 이미 있는 ECR 이미지를 건너뜀 (IMMUTABLE) · Trivy 계획 제거 (ADR-003 확정)
+2026-12-01 | HYUNZ-play | docs: 사진 저장소 설명을 S3 단일로 정리 (ADR-004 B안, MinIO 폐기)
+2026-11-26 | HYUNZ-play | feat: 식당 사진 등록(FR-15) · 후기(FR-16) · 오늘 뭐 먹지 룰렛(FR-17) 추가
+2026-11-25 | HYUNZ-play | build: /version 이 이미지 태그와 같은 값을 보여 주도록 앱 버전을 빌드 인자로 받음
+2026-11-25 | HYUNZ-play | ci: manifest 레포 이름 변경(project3-team04-omwomeok-manifests)에 맞춰 deploy.yml 수정
+2026-11-25 | HYUNZ-play | ci: deploy.yml 이 manifest base 의 이미지 태그 한 곳만 갱신하도록 변경
+2026-11-25 | HYUNZ-play | docs: app README에 API 구현 상태 · 권한 · 예약 규칙 · 환경 변수 · 로컬 실행 반영
+2026-11-25 | HYUNZ-play | feat: 사장 예약 현황 · 방문/노쇼 처리 추가
+2026-11-25 | HYUNZ-play | feat: 예약 기능 추가 (hold · 확정 · 취소 · 내 예약, 만료 스케줄러)
+2026-11-25 | HYUNZ-play | feat: 식당 · 슬롯 API와 로컬 실행 환경 추가
+2026-11-23 | HYUNZ-play | feat: Gradle · Dockerfile · CI 워크플로 뼈대 추가
+2026-11-23 | HYUNZ-play | chore: .gitignore에 자격 증명 파일 추가
+2026-11-23 | HYUNZ-play | docs: README 및 .gitignore 추가
