@@ -14,6 +14,17 @@
 - 배포: GitHub Actions 가 이미지를 ECR 에 올리고 manifests 의 태그를 바꾸면, 클러스터마다 있는 Argo CD 가 같은 버전으로 맞춤
 - 원본 5xx 가 나는 동안에는 CloudFront 가 S3 의 점검 페이지를 보여 줌
 
+## 맡은 일
+
+| 이름 (GitHub 계정) | 맡은 부분 | 대표 작업 |
+| --- | --- | --- |
+| 황경민 (minimin0416) | 하이브리드 연결 · 전환 (기술 과제 DR) | infra/ 의 hybrid 루트 (WireGuard 허브, ALB 와 대상 그룹, 전환 경보와 Lambda) 와 data 루트의 사진 버킷. 온프레미스 HPA 확장 속도 제한 (manifests PR 19) |
+| 현준엽 (yeopjoonhyun, 커밋 이름 hjy · hjy23) | EKS · Node 자동 확장 (기술 과제 01) · 기록 | infra/ 의 network · eks · edge 루트와 data 루트의 RDS, Cluster Autoscaler, 부하 테스트, 전환 Lambda 의 Slack 알림, 전환 감시 스크립트 (infra/scripts), 전환 측정, ADR 정리 |
+| 이재준 (juneee1230) | 온프레미스 클러스터 · 트러블슈팅 | VirtualBox VM 과 kubeadm · Calico 클러스터 구축, External Secrets 설치용 Argo CD Application 추가 (manifests PR 8), 전환 점검 확인과 문제 정리 |
+| 노승현 (HYUNZ-play) | 앱 배포: 앱 저장소 CI/CD (GitHub Actions), Argo CD (App of Apps), 배포 시험 · 측정 · 기록. 예약 API 1차 작성 | app 저장소 main 에 머지하면 테스트 → 이미지 빌드 → 태그 갱신을 거쳐 EKS 와 온프레미스에 같은 버전이 배포되는 파이프라인을 만들고, 배포 반영 시간과 잘못된 이미지 배포의 복구 과정을 측정 |
+
+온프레미스 VM 과 클러스터 구축은 코드가 아니라 서버에서 직접 한 작업이라 커밋 수에 잘 드러나지 않음. 커밋 목록은 docs/commits/, 화면은 docs/ 의 캡처 참고
+
 ## 저장소 구성
 
 | 폴더 | 내용 |
@@ -67,17 +78,6 @@
 - RDS 는 단일 AZ. 허브 EC2 도 하나라서 둘 중 하나가 멈추면 온프레미스 경로가 끊김
 - 온프레미스는 Node 를 늘릴 수 없어서, 자원이 모자라면 EKS 로 넘기는 것으로 대신함
 - 비용 때문에 밤에는 Node · NAT · RDS 를 내림. 그동안은 서비스가 멈춤
-
-## 맡은 일
-
-| 이름 (GitHub 계정) | 맡은 부분 | 대표 작업 |
-| --- | --- | --- |
-| 황경민 (minimin0416) | 하이브리드 연결 · 전환 (기술 과제 DR) | infra/ 의 hybrid 루트 (WireGuard 허브, ALB 와 대상 그룹, 전환 경보와 Lambda) 와 data 루트의 사진 버킷. 온프레미스 HPA 확장 속도 제한 (manifests PR 19) |
-| 현준엽 (yeopjoonhyun, 커밋 이름 hjy · hjy23) | EKS · Node 자동 확장 (기술 과제 01) · 기록 | infra/ 의 network · eks · edge 루트와 data 루트의 RDS, Cluster Autoscaler, 부하 테스트, 전환 측정, ADR 정리 |
-| 이재준 (juneee1230) | 온프레미스 클러스터 · 트러블슈팅 | VirtualBox VM 과 kubeadm · Calico 클러스터 구축, External Secrets 설치용 Argo CD Application 추가 (manifests PR 8), 전환 점검 확인과 문제 정리 |
-| 노승현 (HYUNZ-play) | 앱 배포: 앱 저장소 CI/CD (GitHub Actions), Argo CD (App of Apps), 배포 시험 · 측정 · 기록. 예약 API 1차 작성 | app 저장소 main 에 머지하면 테스트 → 이미지 빌드 → 태그 갱신을 거쳐 EKS 와 온프레미스에 같은 버전이 배포되는 파이프라인을 만들고, 배포 반영 시간과 잘못된 이미지 배포의 복구 과정을 측정 |
-
-온프레미스 VM 과 클러스터 구축은 코드가 아니라 서버에서 직접 한 작업이라 커밋 수에 잘 드러나지 않음. 커밋 목록은 docs/commits/, 화면은 docs/ 의 캡처 참고
 
 ## 참고한 자료
 
